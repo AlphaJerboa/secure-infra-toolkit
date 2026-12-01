@@ -8,7 +8,7 @@ services:
     restart: unless-stopped
     env_file: ".env"
     environment:
-      TZ: "Europe/Paris"
+      TZ: "UTC"
       SEMAPHORE_DB_DIALECT: mysql
       SEMAPHORE_DB_HOST: mysql
       SEMAPHORE_DB_NAME: semaphore
@@ -18,7 +18,7 @@ services:
       SEMAPHORE_ADMIN_EMAIL: admin@example.com
       SEMAPHORE_USE_REMOTE_RUNNER: "True"
       SEMAPHORE_WEB_ROOT: "https://semaphore.example.com"
-      SEMAPHORE_SCHEDULE_TIMEZONE: "Europe/Paris"
+      SEMAPHORE_SCHEDULE_TIMEZONE: "UTC"
       SEMAPHORE_NON_ADMIN_CAN_CREATE_PROJECT: "True"
       SEMAPHORE_EVENT_LOG_FORMAT: "json"
       SEMAPHORE_EVENT_LOG_ENABLED: "True"
@@ -34,9 +34,13 @@ services:
       SEMAPHORE_EMAIL_TLS: "True"
       SEMAPHORE_LOG_LEVEL: "info"
       SEMAPHORE_SECRETS_PATH: "/vault" # vault token file must be inside this secrets directory
+      # Vault secret storage is a Pro feature: same image, activated by the license key
+      # (https://semaphoreui.com/docs/admin-guide/license)
+      SEMAPHORE_SUBSCRIPTION_KEY_FILE: "/run/secrets/semaphore_license"
     secrets:
       - cert_file
       - key_file
+      - semaphore_license
     volumes:
       - semaphore_data:/var/lib/semaphore
       - semaphore_config:/etc/semaphore
@@ -89,7 +93,7 @@ services:
     environment:
       SEMAPHORE_WEB_ROOT: "https://semaphore.example.com"  # internal network via alias
       SEMAPHORE_RUNNER_PRIVATE_KEY_FILE: /var/lib/semaphore/runner.key
-      TZ: "Europe/Paris"
+      TZ: "UTC"
       SSL_CERT_DIR: "/usr/local/share/ca-certificates"
       SSL_CERT_FILE: "/usr/local/share/ca-certificates/ca.example.com.crt"
     volumes:
@@ -142,10 +146,12 @@ volumes:
     vault_token:  # shared between vault-agent (writer) and semaphore (reader)
 
 secrets:
+  semaphore_license:
+    file: ./secrets/semaphore_license  # Pro license key (never committed)
   cert_file:
-    file: /etc/ssl/localcerts/semaphore.company.crt
+    file: /etc/ssl/localcerts/semaphore.example.com.crt
   key_file:
-    file: /etc/ssl/localcerts/semaphore.company.key
+    file: /etc/ssl/localcerts/semaphore.example.com.key
   vault_role_id:
     file: ./secrets/role_id      # plain text file containing just the role_id UUID
   vault_secret_id:

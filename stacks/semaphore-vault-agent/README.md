@@ -2,6 +2,10 @@
 
 Ansible Semaphore UI deployment with MySQL, remote runner, and HashiCorp Vault integration.
 
+## License
+
+Storing secrets in Vault/OpenBao is a Semaphore **Pro** feature. The image is the same as the community edition; the feature is enabled by the license key, provided here as a Compose file secret (`./secrets/semaphore_license`, read through `SEMAPHORE_SUBSCRIPTION_KEY_FILE`). See the [license documentation](https://semaphoreui.com/docs/admin-guide/license).
+
 ## Prerequisites
 
 - Docker and Docker Compose
@@ -55,7 +59,7 @@ auto_auth {
 
   sink "file" {
     config = {
-      path = "/vault/token/vault-token"
+      path = "/vault/token/token"
     }
   }
 }
@@ -68,8 +72,8 @@ vault {
 ### 4. TLS Certificates
 
 Ensure TLS certificates exist at:
-- `/etc/ssl/localcerts/semaphore.company.crt`
-- `/etc/ssl/localcerts/semaphore.company.key`
+- `/etc/ssl/localcerts/semaphore.example.com.crt`
+- `/etc/ssl/localcerts/semaphore.example.com.key`
 
 ## Deployment
 

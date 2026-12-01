@@ -17,7 +17,7 @@ services:
       - key_file
     environment:
       SERVER_NAME: ${SERVER_NAME:-_}
-      TZ: Europe/Paris
+      TZ: UTC
     healthcheck:
       test: ["CMD-SHELL", "wget -q -T 5 -O - http://localhost/health || exit 1"]
       interval: 30s
