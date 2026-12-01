@@ -1,0 +1,7 @@
+# Never commit secrets or certificates
+**/secrets/*
+!**/secrets.template/
+**/certs/
+*.key
+*.pem
+.env
